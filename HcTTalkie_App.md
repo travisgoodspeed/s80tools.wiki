@@ -5,6 +5,11 @@ then relays audio and digital commands.  It supports narrow and wide
 analog channels, as well as digital commands for things like text
 messaging and channel tuning.
 
+## Bugs
+
+Frequencies need to be given without four digits after the decimal
+point.  `446.0000` works but `446.0` does not.
+
 
 ## Files
 
