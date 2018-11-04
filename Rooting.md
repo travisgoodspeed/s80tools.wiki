@@ -39,3 +39,15 @@ everything first.
 
 3. Run `fastboot flashing unlock` to unlock the bootloader.  This will
    erase all user data.
+
+4. Repeat the Developer Mode instructions above, as the erasure will
+   disable developer mode.
+
+## Partition Dumps
+
+TODO
+
+## Root Privileges
+
+TODO
+
