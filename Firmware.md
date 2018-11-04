@@ -6,7 +6,8 @@ refer to version `ver0.5.1_470M_TONE`, but other versions are expected
 to be similar.
 
 The firmware runs the Freescale MQX embedded operating system, with
-the same HRC5000 baseband chip as the Tytera MD380.
+the same HRC5000 baseband chip as the Tytera MD380.  It communicates
+with the host through a UART serial protocol.
 
 
 ## First Impressions
