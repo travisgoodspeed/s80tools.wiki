@@ -10,6 +10,11 @@ messaging and channel tuning.
 Frequencies need to be given without four digits after the decimal
 point.  `446.0000` works but `446.0` does not.
 
+All DMR transmissions are made to the All Call address (16777215), and
+incoming calls are only accepted on All Call or the device's source
+address, which is accurate.  The destination group and the receive
+groups are ignored by the app.
+
 
 ## Files
 
