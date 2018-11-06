@@ -14,47 +14,46 @@ Reply failure codes: fail, busy, nochannel, kill, cksum
 | +DMOAUTOPOWCONTR | :    | status | set auto power response |
 | +DMOSETVOLUME | :       | status | set volume response |
 | +DMOSETVOX  | :         | status | set vox response |
-| DMOSETMIC   | :         | status | set mic response |
+| +DMOSETMIC  | :         | status | set mic response |
 | +DMOREADMES |           |        | unknown, is only referenced once in the context of "if not this message" |
 
 
-| AT Command  | Separator | Data | Description | Binary | Binary desc |
-| ------------|-----------|------|-------------|--------|-------------|
-| AT+DMOSETVOLUME | =     | volume | set volume | 68 02 01 01 00 00 00 01 + volume + 10 |
-| AT+DMOAUTOPOWCONTR | =  | 0 or 1 | set autopower | 68 0C 01 01 00 00 00 03 + aSwitch + 1E 02 10 | 01 for auto power, FF for disable|
-| AT+DMOVERQ  |           | get verq | 68 25 01 01 00 00 00 01 01 10 | |
-| AT+DMOSETGROUP | =      | gwb, tfv, rfv, cxcss, sq, cxcss, flag | set group | 68 35 01 01 00 00 + dataLength + data + 10| |
-| AT+DMOMES   | =         | (length < 10 ? "0" + length : length) + content | send message | | |
+| AT Command  | Separator | Data | Description |
+| ------------|-----------|------|-------------|
+| AT+DMOSETVOLUME | =     | volume | set volume |
+| AT+DMOAUTOPOWCONTR | =  | 0 or 1 | set autopower |
+| AT+DMOVERQ  |           | get verq | |
+| AT+DMOSETGROUP | =      | gwb, tfv, rfv, cxcss, sq, cxcss, flag | set group |
+| AT+DMOMES   | =         | (length < 10 ? "0" + length : length) + content | send message | |
 
 
 ## Binary commands
 
-|  B | Command                               | Data      | Description  |
-|----|--------------------------------------|-----------|--------------|
-| 02 | 68 02 01 01 00 00 00 01 + volume + 10 | volume | set volume      |
-| 0C | 68 0C 01 01 00 00 00 03 + aSwitch + 1E 02 10 | 01 for auto power, FF for disable | set auto power |
-| 25 | 68 25 01 01 00 00 00 01 01 10         |           | get verq     |
-| 01 | 68 35 01 01 00 00 + dataLength + data + 10|       | set group    |
-| 07 | 68 07 01 01 00 00 + dataLength + data + 10|       | send message |
-| 06 | 68 06 01 + send + csum + 00 04 + callType + callNumber + "10" | send set to 0 to start, FF to stop | send sound |
-| 88 | 68 88 01 01 00 00 00 01 00 10         |           | reset modem  |
-| 11 | 68 11 01 01 00 00 00 01 01 10         |           | record message |
-| 37 | 68 37 01 01 00 00 00 01 01 10         |           | check ac group |
-| 38 | 68 38 01 01 00 00 00 01 01 10         |           | check dc group |
-
-
-Byte two is the command
-When binary, bytes 5 and 6 are the checksum. The checksum is generated over a packet whith an empty checksum.
-Bytes two and three are the command
-six and seven are the status register
-
 ### Packet structure
-|  0 |  1 |  2 |  3 |  4 |  5 |  6 |  7  |  n |
-|----|----|----|----|----|----|----|----|----|
-| 68 | CMD | 01 | SR | SUM | SUM | 00 | ?? | 10 |
+
+| Byte|  0 |  1  |  2 |  3 |  4  |  5  |  6  |  7  |  n | last |
+|-----|----|-----|----|----|-----|-----|-----|-----|----|------|
+|Value| 68 | CMD | 01 | SR | SUM | SUM | LEN | LEN | ?? |  10  |
+
+The 16bit checksum is generated over a packet whith an empty checksum.
+
+### Commands
+
+| CMD| SR       | Data      | Length        | Description  |
+|----|----------|-----------|---------------|--------------|
+| 02 | 01       | 00 01 + volume + 10 | volume | set volume      |
+| 0C | 01       | aSwitch 1E 02 |         3 | aSwitch = 01 for auto power, FF for disable | set auto power |
+| 25 | 01       | 01        |             1 | get verq     |
+| 01 | 01       | group     | len(data)     | set group    |
+| 07 | 01       | message   | len(msg)      | send message |
+| 06 | 00 or FF | callType, callNumber | 4  | send sound, set SR to 0 to start, FF to stop |
+| 88 | 01       |           |             0 | reset modem  |
+| 11 | 01       |           |             0 | record message |
+| 37 | 01       |           |             0 | check ac group |
+| 38 | 01       |           |             0 | check dc group |
 
 
-Generic SR values
+### SR values
 ```
 +----+-------------+
 | SR | Description |
@@ -71,7 +70,7 @@ Generic SR values
 +----+-------------+
 ```
 
-SR for command 06
+#### SR for command 06
 ```
 +----+-------------+
 | SR | Description |
@@ -83,7 +82,7 @@ SR for command 06
 +----+-------------+
 ```
 
-SR for command 07
+#### SR for command 07
 ```
 +----+------------------------+
 | SR |      Description       |
@@ -95,7 +94,7 @@ SR for command 07
 ```
 
 
-SR for command 11
+#### SR for command 11
 
 Unicode message received, recording will be stopped.
 ```
@@ -107,7 +106,7 @@ Unicode message received, recording will be stopped.
 +----+-------------+
 ```
 
-SR for command 88
+#### SR for command 88
 
 Reset success/fail
 ```
